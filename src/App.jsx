@@ -71,6 +71,41 @@ const SAMPLE_PRODUCTS = [
   }
 ];
 
+function SaaskaiLogo() {
+  return (
+    <div className="flex items-center gap-2.5">
+      <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-purple-400/40 bg-gradient-to-br from-purple-500/25 via-[#180d2e] to-[#090512] shadow-sm shadow-purple-950/60">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 64 64"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-label="Saask.ai Logo"
+        >
+          <defs>
+            <linearGradient id="saaskaiGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#c084fc" />
+              <stop offset="55%" stopColor="#9333ea" />
+              <stop offset="100%" stopColor="#581c87" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M42 20.5c-2.6-2.5-6.2-3.9-10.4-3.9-6.5 0-11 3.5-11 8.3 0 4.7 3.8 6.9 11.2 8.4 7 1.4 11.2 3.8 11.2 9.6 0 5.9-5 10.1-12.3 10.1-5.8 0-10.4-2-13.4-5.5l4.3-4.7c2.3 2.5 5.5 4 9.2 4 3.7 0 6-1.7 6-4.1 0-2.6-2-4-7.8-5.1-7.8-1.6-14.5-4.1-14.5-10.8C21.3 18.8 27 14 35.3 14c5 0 9.3 1.6 12.2 4.4L42 20.5z"
+            fill="url(#saaskaiGrad)"
+          />
+          <circle cx="50" cy="15" r="4.5" fill="#e9d5ff" />
+        </svg>
+      </div>
+      <div className="leading-none">
+        <span className="block text-lg font-bold tracking-tight text-white">
+          Saask<span className="text-purple-400">.ai</span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [lang, setLang] = useState("BM");
   const [selectedCountry, setSelectedCountry] = useState("United States");
@@ -162,14 +197,13 @@ export default function App() {
       <header className="border-b border-purple-500/20 bg-[#0d0818]/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-purple-400" />
-              <h1 className="text-xl font-bold tracking-tight text-white">Saask.ai</h1>
+            <div className="flex flex-wrap items-center gap-3">
+              <SaaskaiLogo />
               <span className="rounded-full border border-purple-400/30 bg-purple-500/15 px-2.5 py-0.5 text-xs font-medium text-purple-300">
                 Multi-Agent Spy & Viability
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1.5 text-xs text-slate-400">
               {lang === "BM"
                 ? "Pengimbas viabiliti produk, risikan iklan, storyboard 9:16 & kalkulator margin."
                 : "Product viability scanner, ad intelligence, 9:16 storyboard & margin calculator."}
@@ -422,14 +456,4 @@ export default function App() {
                     }}
                     className="rounded-lg border border-purple-500/25 bg-[#090611] px-2.5 py-1 text-xs text-slate-200 hover:border-purple-400"
                   >
-                    {item.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </aside>
-      </main>
-    </div>
-  );
-}
+                    {item.na
