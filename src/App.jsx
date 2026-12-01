@@ -1,229 +1,246 @@
-import React, { useState } from "react";
-
-const sampleProduct = {
-  name: "Sample Product",
-  createdDate: "2026-11-25",
-  adStartedDate: "2026-11-27",
-  lastSeenDate: "2026-11-30",
-  daysRunning: 3,
-  activeAds: 3,
-  estRevenue: 1250,
-  adTimeline: [
-    { date: "Nov 27", ads: 1 },
-    { date: "Nov 28", ads: 2 },
-    { date: "Nov 29", ads: 3 },
-    { date: "Nov 30", ads: 3 },
-  ],
-};
+import React, { useEffect, useState } from "react";
 
 export default function App() {
-  const [lang, setLang] = useState("EN");
-  const activeProduct = sampleProduct;
+  const [lang, setLang] = useState("BM");
+  const [products, setProducts] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("saask_products")) || [];
+    } catch {
+      return [];
+    }
+  });
 
-  const maxTimelineAds = Math.max(
-    1,
-    ...activeProduct.adTimeline.map((item) => item.ads)
-  );
+  const [form, setForm] = useState({
+    name: "",
+    created: new Date().toISOString().slice(0, 10),
+    adStarted: "",
+    ads: 0,
+    spend: 0,
+    revenue: 0
+  });
 
-  const labels = {
-    EN: {
-      title: "Live Running Product Dates",
-      created: "1. Product Created",
-      started: "2. Ad Started",
-      active: "3. Last Active",
-      timeline: "Active Ads Date Timeline",
-      days: "days",
-      ads: "ads",
-      revenue: "Est. Revenue",
-      product: "Product",
-      status: "LIVE TRACKING",
-      sample: "Sample data - replace with real product data",
-    },
-    BM: {
-      title: "Tarikh Produk Sedang Jalan",
-      created: "1. Tarikh Produk Dibuat",
-      started: "2. Iklan Mula Jalan",
-      active: "3. Terakhir Aktif",
-      timeline: "Garis Masa Tarikh Iklan Aktif",
-      days: "hari",
-      ads: "iklan",
-      revenue: "Anggaran Hasil",
-      product: "Produk",
-      status: "PENJEJAKAN AKTIF",
-      sample: "Data contoh - gantikan dengan data produk sebenar",
-    },
-  };
+  useEffect(() => {
+    localStorage.setItem("saask_products", JSON.stringify(products));
+  }, [products]);
 
-  const t = labels[lang];
+  const bm = lang === "BM";
+  const totalSpend = products.reduce((s, p) => s + Number(p.spend), 0);
+  const totalRevenue = products.reduce((s, p) => s + Number(p.revenue), 0);
+  const totalAds = products.reduce((s, p) => s + Number(p.ads), 0);
+  const roas = totalSpend > 0 ? totalRevenue / totalSpend : 0;
+
+  function addProduct(e) {
+    e.preventDefault();
+    if (!form.name.trim()) return;
+
+    setProducts([
+      ...products,
+      { ...form, id: Date.now() }
+    ]);
+
+    setForm({
+      name: "",
+      created: new Date().toISOString().slice(0, 10),
+      adStarted: "",
+      ads: 0,
+      spend: 0,
+      revenue: 0
+    });
+  }
+
+  function removeProduct(id) {
+    setProducts(products.filter(p => p.id !== id));
+  }
+
+  const money = value =>
+    "RM " + Number(value).toLocaleString("en-MY", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
 
   return (
-    <main className="min-h-screen bg-[#090611] text-white p-4 sm:p-8">
+    <main className="min-h-screen bg-[#090611] text-white p-4">
       <div className="max-w-5xl mx-auto space-y-6">
 
-        <header className="flex flex-wrap items-center justify-between gap-4">
+        <header className="flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold tracking-wide">
+            <h1 className="text-3xl font-bold text-purple-400">
               SAASK.AI
             </h1>
-            <p className="text-sm text-slate-400">
-              Product Research Dashboard
+            <p className="text-slate-400 text-sm">
+              Product Research & Tracking Dashboard
             </p>
           </div>
-
           <button
-            onClick={() => setLang(lang === "EN" ? "BM" : "EN")}
-            className="min-h-11 rounded-lg border border-purple-500/40 bg-purple-900/30 px-5 py-2 text-sm font-semibold"
+            onClick={() => setLang(lang === "BM" ? "EN" : "BM")}
+            className="bg-purple-800 px-4 py-2 rounded-lg"
           >
-            {lang === "EN" ? "Bahasa Melayu" : "English"}
+            {bm ? "English" : "Bahasa Melayu"}
           </button>
         </header>
 
-        <section className="rounded-2xl border border-purple-500/25 bg-[#100a1d] p-5 space-y-5">
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span className="text-xs font-semibold tracking-widest text-emerald-400">
-                ● {t.status}
-              </span>
-              <h2 className="mt-2 text-lg font-bold text-purple-200">
-                {t.title}
-              </h2>
-            </div>
-
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
-              {activeProduct.daysRunning} {t.days}
-            </span>
-          </div>
-
-          <div className="rounded-xl border border-purple-500/20 bg-[#090611] p-4">
-            <p className="text-xs uppercase tracking-wider text-slate-400">
-              {t.product}
-            </p>
-            <h3 className="mt-2 text-xl font-bold">
-              {activeProduct.name}
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-
-            <DateCard
-              title={t.created}
-              date={activeProduct.createdDate}
-              color="purple"
-            />
-
-            <DateCard
-              title={t.started}
-              date={activeProduct.adStartedDate}
-              color="purple"
-            />
-
-            <DateCard
-              title={t.active}
-              date={activeProduct.lastSeenDate}
-              color="green"
-            />
-
-          </div>
-
-          <div className="rounded-xl border border-purple-500/30 bg-[#090611] p-4">
-
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="font-semibold text-slate-200">
-                {t.timeline}
-              </h3>
-
-              <span className="text-sm text-purple-300">
-                {activeProduct.activeAds} {t.ads}
-              </span>
-            </div>
-
-            <div className="mt-6 grid grid-cols-4 gap-3">
-              {activeProduct.adTimeline.map((item) => {
-                const percentage =
-                  (item.ads / maxTimelineAds) * 100;
-
-                return (
-                  <div
-                    key={item.date}
-                    className="flex flex-col items-center gap-3"
-                  >
-                    <span className="text-xs font-bold text-purple-300">
-                      {item.ads}
-                    </span>
-
-                    <div className="flex h-32 w-full items-end justify-center rounded-lg bg-[#120b22] p-2">
-                      <div
-                        className="w-full rounded-md bg-gradient-to-t from-purple-700 to-purple-400 transition-all"
-                        style={{ height: `${percentage}%` }}
-                      />
-                    </div>
-
-                    <span className="rounded bg-[#1f152d] px-2 py-1 text-xs text-slate-300">
-                      {item.date}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-
-            <div className="rounded-xl border border-purple-500/20 bg-[#090611] p-4">
-              <p className="text-xs text-slate-400">
-                {t.ads}
-              </p>
-              <p className="mt-2 text-2xl font-bold text-purple-300">
-                {activeProduct.activeAds}
+        <section className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {[
+            [bm ? "Jumlah Produk" : "Products", products.length],
+            [bm ? "Jumlah Iklan" : "Total Ads", totalAds],
+            [bm ? "Jumlah Belanja" : "Total Spend", money(totalSpend)],
+            [bm ? "Jumlah Hasil" : "Total Revenue", money(totalRevenue)]
+          ].map(([label, value]) => (
+            <div key={label}
+              className="bg-[#171020] border border-purple-900 rounded-xl p-4">
+              <p className="text-slate-400 text-sm">{label}</p>
+              <p className="text-xl font-bold text-purple-300 mt-2">
+                {value}
               </p>
             </div>
-
-            <div className="rounded-xl border border-emerald-500/20 bg-[#090611] p-4">
-              <p className="text-xs text-slate-400">
-                {t.revenue}
-              </p>
-              <p className="mt-2 text-2xl font-bold text-emerald-300">
-                RM {activeProduct.estRevenue.toLocaleString("en-MY")}
-              </p>
-            </div>
-
-          </div>
-
-          <p className="text-center text-xs text-slate-500">
-            {t.sample}
-          </p>
-
+          ))}
         </section>
 
-        <footer className="text-center text-xs text-slate-500">
+        <section className="bg-[#171020] border border-purple-800 rounded-xl p-5">
+          <h2 className="text-xl font-bold mb-4">
+            {bm ? "Tambah Produk Baharu" : "Add New Product"}
+          </h2>
+
+          <form onSubmit={addProduct} className="grid gap-4 md:grid-cols-2">
+            <input
+              required
+              placeholder={bm ? "Nama produk" : "Product name"}
+              value={form.name}
+              onChange={e => setForm({...form, name:e.target.value})}
+              className="bg-[#090611] border border-purple-700 rounded-lg p-3"
+            />
+
+            <label className="text-sm text-slate-300">
+              {bm ? "Tarikh produk dibuat" : "Product created"}
+              <input
+                type="date"
+                value={form.created}
+                onChange={e => setForm({...form, created:e.target.value})}
+                className="block w-full bg-[#090611] border border-purple-700 rounded-lg p-3 mt-1"
+              />
+            </label>
+
+            <label className="text-sm text-slate-300">
+              {bm ? "Tarikh iklan bermula" : "Ad start date"}
+              <input
+                type="date"
+                value={form.adStarted}
+                onChange={e => setForm({...form, adStarted:e.target.value})}
+                className="block w-full bg-[#090611] border border-purple-700 rounded-lg p-3 mt-1"
+              />
+            </label>
+
+            <label className="text-sm text-slate-300">
+              {bm ? "Jumlah iklan aktif" : "Active ads"}
+              <input
+                type="number"
+                min="0"
+                value={form.ads}
+                onChange={e => setForm({...form, ads:e.target.value})}
+                className="block w-full bg-[#090611] border border-purple-700 rounded-lg p-3 mt-1"
+              />
+            </label>
+
+            <label className="text-sm text-slate-300">
+              {bm ? "Belanja iklan (RM)" : "Ad spend (RM)"}
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.spend}
+                onChange={e => setForm({...form, spend:e.target.value})}
+                className="block w-full bg-[#090611] border border-purple-700 rounded-lg p-3 mt-1"
+              />
+            </label>
+
+            <label className="text-sm text-slate-300">
+              {bm ? "Hasil jualan (RM)" : "Revenue (RM)"}
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.revenue}
+                onChange={e => setForm({...form, revenue:e.target.value})}
+                className="block w-full bg-[#090611] border border-purple-700 rounded-lg p-3 mt-1"
+              />
+            </label>
+
+            <button
+              type="submit"
+              className="md:col-span-2 bg-purple-700 hover:bg-purple-600 rounded-lg p-3 font-bold"
+            >
+              + {bm ? "Tambah Produk" : "Add Product"}
+            </button>
+          </form>
+        </section>
+
+        <section className="bg-[#171020] border border-purple-800 rounded-xl p-5">
+          <h2 className="text-xl font-bold mb-4">
+            {bm ? "Analisis ROAS" : "ROAS Analytics"}
+          </h2>
+          <p className="text-slate-400">
+            {bm ? "Pulangan perbelanjaan iklan" : "Return on Ad Spend"}
+          </p>
+          <p className="text-4xl font-bold text-green-400 mt-2">
+            {roas.toFixed(2)}x
+          </p>
+          <p className="text-sm text-slate-400 mt-2">
+            {bm ? "ROAS = Hasil jualan ÷ Belanja iklan" :
+              "ROAS = Revenue ÷ Ad Spend"}
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold">
+            {bm ? "Senarai Produk" : "Product List"}
+          </h2>
+
+          {products.length === 0 && (
+            <p className="text-slate-400 bg-[#171020] rounded-xl p-5">
+              {bm ? "Belum ada produk. Tambah produk pertama anda." :
+                "No products yet. Add your first product."}
+            </p>
+          )}
+
+          {products.map(p => {
+            const productRoas = Number(p.spend) > 0
+              ? Number(p.revenue) / Number(p.spend) : 0;
+
+            return (
+              <div key={p.id}
+                className="bg-[#171020] border border-purple-900 rounded-xl p-4 space-y-2">
+                <div className="flex justify-between gap-3">
+                  <h3 className="font-bold text-lg">{p.name}</h3>
+                  <button
+                    onClick={() => removeProduct(p.id)}
+                    className="text-red-400 text-sm"
+                  >
+                    {bm ? "Padam" : "Delete"}
+                  </button>
+                </div>
+                <p className="text-sm text-slate-400">
+                  {bm ? "Dicipta:" : "Created:"} {p.created}
+                </p>
+                <p className="text-sm text-slate-400">
+                  {bm ? "Iklan bermula:" : "Ads started:"} {p.adStarted || "-"}
+                </p>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
+                  <p>{bm ? "Iklan" : "Ads"}: {p.ads}</p>
+                  <p>Spend: {money(p.spend)}</p>
+                  <p>Revenue: {money(p.revenue)}</p>
+                  <p className="text-green-400 font-bold">
+                    ROAS: {productRoas.toFixed(2)}x
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </section>
+
+        <footer className="text-center text-xs text-slate-500 py-4">
           SAASK.AI © 2026
         </footer>
-
       </div>
     </main>
-  );
-}
-
-function DateCard({ title, date, color }) {
-  const borderColor =
-    color === "green"
-      ? "border-emerald-500/40"
-      : "border-purple-500/40";
-
-  const textColor =
-    color === "green"
-      ? "text-emerald-300"
-      : "text-purple-300";
-
-  return (
-    <div className={`rounded-xl border ${borderColor} bg-[#090611] p-4`}>
-      <p className={`text-xs ${textColor}`}>
-        {title}
-      </p>
-      <p className="mt-3 break-words text-sm font-bold text-white">
-        {date}
-      </p>
-    </div>
   );
 }
